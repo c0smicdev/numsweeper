@@ -1,7 +1,5 @@
-use crate::eadk;
-
-const FIELD_WIDTH: usize = 9;
-const FIELD_HEIGHT: usize = 9;
+pub const ROWS: usize = 9;
+pub const COLUMNS: usize = 9;
 
 #[derive(Debug, Clone, Copy)]
 pub enum Status {
@@ -19,8 +17,8 @@ pub enum CellType {
 
 #[derive(Debug, Clone, Copy)]
 pub struct Cell {
-    status: Status,
-    cell_type: CellType,
+    pub status: Status,
+    pub cell_type: CellType,
 }
 
 impl Cell {
@@ -54,14 +52,38 @@ impl Default for Cell {
     }
 }
 
-pub struct Minefield {
-    contents: [Cell; FIELD_WIDTH * FIELD_HEIGHT],
+pub struct Minefield([Cell; ROWS * COLUMNS]);
+
+impl Minefield {
+    pub fn new(contents: [Cell; ROWS * COLUMNS]) -> Self {
+        Self(contents)
+    }
+
+    fn index(&self, row: usize, column: usize) -> usize {
+        (row * ROWS) + column
+    }
+
+    pub fn cell_at(&self, row: usize, column: usize) -> Option<&Cell> {
+        if row > ROWS || column > COLUMNS {
+            return None;
+        }
+
+        self.0.get(self.index(row, column))
+    }
+
+    pub fn set_cell_at(&mut self, row: usize, column: usize, value: Cell) -> Option<()> {
+        if row > ROWS || column > COLUMNS {
+            return None;
+        }
+
+        self.0[self.index(row, column)] = value;
+
+        Some(())
+    }
 }
 
 impl Default for Minefield {
     fn default() -> Self {
-        Self {
-            contents: [Cell::default(); FIELD_WIDTH * FIELD_HEIGHT],
-        }
+        Self([Cell::default(); ROWS * COLUMNS])
     }
 }
