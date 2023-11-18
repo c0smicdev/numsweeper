@@ -60,7 +60,7 @@ impl From<Cell> for Point {
 
 impl Draw for game_board::Cell {
     fn draw(&self, pos: Point) {
-        let tile = core::convert::Into::<Point>::into(*self);
+        let tile = Point::from(*self);
 
         draw_tile::<PIXELS_PER_TILE>(&TILEMAP, pos, tile, 1, false)
     }
