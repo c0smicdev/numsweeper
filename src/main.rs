@@ -1,10 +1,13 @@
 #![no_std]
 #![no_main]
 
+pub mod draw;
 pub mod eadk;
 pub mod game_board;
 
-use game_board::Minefield;
+use draw::Draw;
+use eadk::{display, Color, Point, Rect};
+use game_board::{Cell, CellType, Minefield, Status};
 
 #[used]
 #[link_section = ".rodata.eadk_app_name"]
@@ -20,5 +23,32 @@ pub static EADK_APP_ICON: [u8; 4250] = *include_bytes!("../target/icon.nwi");
 
 #[no_mangle]
 pub fn main() {
+    display::push_rect_uniform(
+        Rect {
+            x: 0,
+            y: 0,
+            width: display::SCREEN_WIDTH,
+            height: display::SCREEN_HEIGHT,
+        },
+        Color::BLACK,
+    );
+
+    let mut minefield = Minefield::default();
+
+    minefield.set_cell_at(0, 0, Cell::new(Status::Flagged, CellType::Bomb));
+    minefield.set_cell_at(0, 1, Cell::new(Status::Opened, CellType::Blank));
+    minefield.set_cell_at(0, 2, Cell::new(Status::Opened, CellType::Bomb));
+
+    minefield.set_cell_at(1, 0, Cell::new(Status::Opened, CellType::Numbered(1)));
+    minefield.set_cell_at(1, 1, Cell::new(Status::Opened, CellType::Numbered(2)));
+    minefield.set_cell_at(1, 2, Cell::new(Status::Opened, CellType::Numbered(3)));
+    minefield.set_cell_at(1, 3, Cell::new(Status::Opened, CellType::Numbered(4)));
+    minefield.set_cell_at(1, 4, Cell::new(Status::Opened, CellType::Numbered(5)));
+    minefield.set_cell_at(1, 5, Cell::new(Status::Opened, CellType::Numbered(6)));
+    minefield.set_cell_at(1, 6, Cell::new(Status::Opened, CellType::Numbered(7)));
+    minefield.set_cell_at(1, 7, Cell::new(Status::Opened, CellType::Numbered(8)));
+
+    minefield.draw(Point { x: 0, y: 0 });
+
     loop {}
 }
