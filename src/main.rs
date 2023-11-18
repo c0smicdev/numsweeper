@@ -6,7 +6,7 @@ pub mod minefield;
 
 #[used]
 #[link_section = ".rodata.eadk_app_name"]
-pub static EADK_APP_NAME: [u8; 10] = *b"Minesweeper\0";
+pub static EADK_APP_NAME: [u8; 12] = *b"Minesweeper\0";
 
 #[used]
 #[link_section = ".rodata.eadk_api_level"]
