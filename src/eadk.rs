@@ -271,17 +271,17 @@ pub mod timing {
 
 pub mod battery {
     pub fn battery_charging() -> bool {
-        unsafe { return eadk_battery_is_charging() }
+        unsafe { eadk_battery_is_charging() }
     }
 
     #[must_use]
     pub fn battery_voltage() -> f32 {
-        unsafe { return eadk_battery_voltage() }
+        unsafe { eadk_battery_voltage() }
     }
 
     #[must_use]
     pub fn battery_level() -> u8 {
-        unsafe { return eadk_battery_level() }
+        unsafe { eadk_battery_level() }
     }
 
     extern "C" {
