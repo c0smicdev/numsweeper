@@ -2,7 +2,9 @@
 #![no_main]
 
 pub mod eadk;
-pub mod minefield;
+pub mod game_board;
+
+use game_board::Minefield;
 
 #[used]
 #[link_section = ".rodata.eadk_app_name"]

@@ -1,15 +1,20 @@
+use crate::eadk;
+
+#[derive(Debug, Clone, Copy)]
 pub enum Status {
     Opened,
     Unopened,
     Flagged,
 }
 
+#[derive(Debug, Clone, Copy)]
 pub enum CellType {
     Blank,
     Numbered(u8),
     Bomb,
 }
 
+#[derive(Debug, Clone, Copy)]
 pub struct Cell {
     status: Status,
     cell_type: CellType,
@@ -24,7 +29,7 @@ impl Cell {
         self.status
     }
 
-    pub fn cell_type(&self) -> Status {
+    pub fn cell_type(&self) -> CellType {
         self.cell_type
     }
 
@@ -46,6 +51,16 @@ impl Default for Cell {
     }
 }
 
-pub struct Minefield<const WIDTH: u8, const HEIGHT: u8> {
-    contents: [Cell; WIDTH * HEIGHT],
+pub struct Minefield<const WIDTH: usize, const HEIGHT: usize> {
+    contents: [[Cell; WIDTH]; HEIGHT],
+}
+
+impl<const WIDTH: usize, const HEIGHT: usize> Minefield<WIDTH, HEIGHT> {}
+
+impl<const WIDTH: usize, const HEIGHT: usize> Default for Minefield<WIDTH, HEIGHT> {
+    fn default() -> Self {
+        Self {
+            contents: [[Cell::default(); WIDTH]; HEIGHT],
+        }
+    }
 }
