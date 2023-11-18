@@ -1,8 +1,17 @@
 use crate::eadk::{display, Color, Point, Rect};
 use crate::game_board::{self, Cell, CellType, Status, COLUMNS, ROWS};
+use crate::tileset::{draw_tile, Tileset};
 
 const TILE_SIZE: u8 = 24;
 const TILE_GAP: u8 = 2;
+
+/// How many pixels are in a tile (because square -> tile_size squared).
+pub const PIXELS_PER_TILE: usize = TILE_SIZE as usize * TILE_SIZE as usize;
+
+pub static TILEMAP: Tileset = Tileset {
+    tile_size: TILE_SIZE as u16,
+    image: include_bytes!("./assets/generated/tiles.ppm"),
+};
 
 pub trait Draw {
     #[allow(unused_variables)]
@@ -11,37 +20,38 @@ pub trait Draw {
     }
 }
 
-impl From<Cell> for Color {
+impl From<Cell> for Point {
+    /// Convert the cell type into its representation on the tile map.
     fn from(value: Cell) -> Self {
         match value {
             Cell {
                 status: Status::Unopened,
                 cell_type: _,
-            } => Color::from_rgb888(192, 192, 192),
+            } => Point { x: 0, y: 0 },
             Cell {
                 status: Status::Flagged,
                 cell_type: _,
-            } => Color::from_rgb888(255, 176, 176),
+            } => Point { x: 1, y: 0 },
             Cell {
                 status: Status::Opened,
                 cell_type: CellType::Blank,
-            } => Color::from_rgb888(136, 136, 136),
+            } => Point { x: 2, y: 0 },
             Cell {
                 status: Status::Opened,
                 cell_type: CellType::Bomb,
-            } => Color::BLACK,
+            } => Point { x: 3, y: 0 },
             Cell {
                 status: Status::Opened,
                 cell_type: CellType::Numbered(n),
             } => match n {
-                1 => Color::from_rgb888(0, 0, 255),
-                2 => Color::from_rgb888(42, 142, 42),
-                3 => Color::from_rgb888(255, 0, 0),
-                4 => Color::from_rgb888(0, 0, 128),
-                5 => Color::from_rgb888(128, 0, 0),
-                6 => Color::from_rgb888(0, 128, 128),
-                7 => Color::from_rgb888(40, 40, 40),
-                8 => Color::from_rgb888(132, 132, 132),
+                1 => Point { x: 4, y: 0 },
+                2 => Point { x: 5, y: 0 },
+                3 => Point { x: 6, y: 0 },
+                4 => Point { x: 7, y: 0 },
+                5 => Point { x: 8, y: 0 },
+                6 => Point { x: 9, y: 0 },
+                7 => Point { x: 10, y: 0 },
+                8 => Point { x: 11, y: 0 },
                 _ => unreachable!("cell cannot have a number greater than 8"),
             },
         }
@@ -50,16 +60,9 @@ impl From<Cell> for Color {
 
 impl Draw for game_board::Cell {
     fn draw(&self, pos: Point) {
-        let color = core::convert::Into::<Color>::into(*self);
+        let tile = core::convert::Into::<Point>::into(*self);
 
-        let rect = Rect {
-            x: pos.x,
-            y: pos.y,
-            width: TILE_SIZE as u16,
-            height: TILE_SIZE as u16,
-        };
-
-        display::push_rect_uniform(rect, color)
+        draw_tile::<PIXELS_PER_TILE>(&TILEMAP, pos, tile, 1, false)
     }
 }
 

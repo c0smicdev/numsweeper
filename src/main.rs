@@ -4,6 +4,7 @@
 pub mod draw;
 pub mod eadk;
 pub mod game_board;
+pub mod tileset;
 
 use draw::Draw;
 use eadk::{display, Color, Point, Rect};
