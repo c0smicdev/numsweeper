@@ -2,6 +2,10 @@
 
 use core::f32::consts::PI;
 
+use core::fmt::Write;
+use core::panic::PanicInfo;
+use heapless::String;
+
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct Color {
@@ -303,11 +307,6 @@ pub fn usb_is_plugged() -> bool {
 extern "C" {
     fn eadk_usb_is_plugged() -> bool;
 }
-
-use core::fmt::Write;
-use core::panic::PanicInfo;
-
-use heapless::String;
 
 #[panic_handler]
 fn panic(info: &PanicInfo<'_>) -> ! {
