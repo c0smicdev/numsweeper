@@ -2,8 +2,7 @@ use crate::eadk::Point;
 use crate::game_board::{self, Cell, CellType, Status, COLUMNS, ROWS};
 use crate::tileset::{draw_tile, Tileset};
 
-const TILE_SIZE: u8 = 24;
-const TILE_GAP: u8 = 2;
+pub const TILE_SIZE: u8 = 24;
 
 /// How many pixels are in a tile (because square -> tile_size squared).
 pub const PIXELS_PER_TILE: usize = TILE_SIZE as usize * TILE_SIZE as usize;
@@ -76,8 +75,8 @@ impl Draw for game_board::Minefield {
                 }
 
                 cell.unwrap().draw(Point {
-                    x: pos.x + ((TILE_SIZE + TILE_GAP) * column as u8) as u16,
-                    y: pos.y + ((TILE_SIZE + TILE_GAP) * row as u8) as u16,
+                    x: pos.x + TILE_SIZE as u16 * column as u16,
+                    y: pos.y + TILE_SIZE as u16 * row as u16,
                 })
             }
         }

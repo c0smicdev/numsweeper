@@ -49,7 +49,17 @@ pub fn main() {
     minefield.set_cell_at(1, 6, Cell::new(Status::Opened, CellType::Numbered(7)));
     minefield.set_cell_at(1, 7, Cell::new(Status::Opened, CellType::Numbered(8)));
 
-    minefield.draw(Point { x: 0, y: 0 });
+    // Center the game board on the x axis
+    let minefield_width = game_board::ROWS as u16 * draw::TILE_SIZE as u16;
+    let start_x = (display::SCREEN_WIDTH - minefield_width) / 2;
+
+    let minefield_height = game_board::COLUMNS as u16 * draw::TILE_SIZE as u16;
+    let start_y = (display::SCREEN_HEIGHT - minefield_height) / 2;
+
+    minefield.draw(Point {
+        x: start_x,
+        y: start_y,
+    });
 
     loop {}
 }
