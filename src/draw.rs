@@ -1,4 +1,4 @@
-use crate::eadk::{display, Color, Point, Rect};
+use crate::eadk::Point;
 use crate::game_board::{self, Cell, CellType, Status, COLUMNS, ROWS};
 use crate::tileset::{draw_tile, Tileset};
 
