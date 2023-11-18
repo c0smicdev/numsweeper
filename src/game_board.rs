@@ -1,5 +1,8 @@
 use crate::eadk;
 
+const FIELD_WIDTH: usize = 9;
+const FIELD_HEIGHT: usize = 9;
+
 #[derive(Debug, Clone, Copy)]
 pub enum Status {
     Opened,
@@ -51,16 +54,14 @@ impl Default for Cell {
     }
 }
 
-pub struct Minefield<const WIDTH: usize, const HEIGHT: usize> {
-    contents: [[Cell; WIDTH]; HEIGHT],
+pub struct Minefield {
+    contents: [Cell; FIELD_WIDTH * FIELD_HEIGHT],
 }
 
-impl<const WIDTH: usize, const HEIGHT: usize> Minefield<WIDTH, HEIGHT> {}
-
-impl<const WIDTH: usize, const HEIGHT: usize> Default for Minefield<WIDTH, HEIGHT> {
+impl Default for Minefield {
     fn default() -> Self {
         Self {
-            contents: [[Cell::default(); WIDTH]; HEIGHT],
+            contents: [Cell::default(); FIELD_WIDTH * FIELD_HEIGHT],
         }
     }
 }
