@@ -1,3 +1,5 @@
+use crate::eadk::Point;
+
 pub const ROWS: usize = 9;
 pub const COLUMNS: usize = 9;
 
@@ -85,5 +87,45 @@ impl Minefield {
 impl Default for Minefield {
     fn default() -> Self {
         Self([Cell::default(); ROWS * COLUMNS])
+    }
+}
+
+pub struct Cursor(Point);
+
+impl Cursor {
+    pub fn new(x: u16, y: u16) -> Self {
+        Self(Point { x, y })
+    }
+
+    pub fn x(&self) -> u16 {
+        self.0.x
+    }
+
+    pub fn y(&self) -> u16 {
+        self.0.y
+    }
+
+    pub fn move_up(&mut self) {
+        if self.0.y > 0 {
+            self.0.y -= 1;
+        }
+    }
+
+    pub fn move_down(&mut self) {
+        if self.0.y < (ROWS - 1) as u16 {
+            self.0.y += 1;
+        }
+    }
+
+    pub fn move_left(&mut self) {
+        if self.0.x > 0 {
+            self.0.x -= 1;
+        }
+    }
+
+    pub fn move_right(&mut self) {
+        if self.0.x < (COLUMNS - 1) as u16 {
+            self.0.x += 1;
+        }
     }
 }
