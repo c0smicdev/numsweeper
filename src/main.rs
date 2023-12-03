@@ -31,7 +31,7 @@ macro_rules! point {
     }};
 }
 
-#[derive(Copy, Clone)]
+#[derive(Copy, Clone, PartialEq)]
 pub enum Direction {
     Up,
     Down,
@@ -39,7 +39,7 @@ pub enum Direction {
     Right,
 }
 
-#[derive(Copy, Clone)]
+#[derive(Copy, Clone, PartialEq)]
 pub enum Action {
     Exit,
     Flag,
@@ -144,7 +144,8 @@ pub fn main() {
     cursor.draw();
 
     loop {
-        match get_action() {
+        let action = get_action();
+        match action {
             Some(Action::Move(direction)) => {
                 let point = Point::from(cursor);
                 let cell = minefield.cell_at(point).unwrap();
@@ -153,12 +154,29 @@ pub fn main() {
 
                 cursor.move_to(direction);
                 cursor.draw();
-
-                timing::msleep(200);
             }
             Some(Action::Exit) => {}
-            Some(_) => {}
+            Some(Action::Open) => {
+                let point = Point::from(cursor);
+                let cell = minefield.cell_at_mut(point).unwrap();
+
+                cell.open();
+                cell.draw_pos(cursor.as_screen_position());
+                cursor.draw()
+            }
+            Some(Action::Flag) => {
+                let point = Point::from(cursor);
+                let cell = minefield.cell_at_mut(point).unwrap();
+
+                cell.flag();
+                cell.draw_pos(cursor.as_screen_position());
+                cursor.draw()
+            }
             None => {}
+        }
+
+        if action.is_some() && action != Some(Action::Exit) {
+            timing::msleep(200);
         }
     }
 }

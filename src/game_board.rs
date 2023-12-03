@@ -10,7 +10,7 @@ use crate::{
 pub const ROWS: u16 = 9;
 pub const COLUMNS: u16 = 9;
 
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone, Copy, PartialEq)]
 pub enum Status {
     Opened,
     Unopened,
@@ -44,11 +44,19 @@ impl Cell {
     }
 
     pub fn open(&mut self) {
-        self.status = Status::Opened
+        match self.status {
+            Status::Flagged => self.status = Status::Unopened,
+            Status::Unopened => self.status = Status::Opened,
+            Status::Opened => {}
+        }
     }
 
     pub fn flag(&mut self) {
-        self.status = Status::Flagged
+        match self.status {
+            Status::Flagged => self.status = Status::Unopened,
+            Status::Unopened => self.status = Status::Flagged,
+            Status::Opened => {}
+        }
     }
 }
 
@@ -78,6 +86,16 @@ impl Minefield {
         }
 
         self.0.get(self.index(pos))
+    }
+
+    pub fn cell_at_mut(&mut self, pos: Point) -> Option<&mut Cell> {
+        if pos.y > ROWS || pos.x > COLUMNS {
+            return None;
+        }
+
+        let pos = self.index(pos);
+
+        self.0.get_mut(pos)
     }
 
     pub fn set_cell_at(&mut self, pos: Point, value: Cell) -> Option<()> {
