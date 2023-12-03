@@ -1,7 +1,11 @@
 // use core::fmt::Write;
 // use heapless::String;
 
-use crate::{eadk::Point, Direction};
+use crate::{
+    draw::{START_X, START_Y, TILE_SIZE},
+    eadk::Point,
+    Direction,
+};
 
 pub const ROWS: u16 = 9;
 pub const COLUMNS: u16 = 9;
@@ -141,6 +145,14 @@ impl Cursor {
     pub fn move_right(&mut self) {
         if self.0.x < COLUMNS - 1 {
             self.0.x += 1;
+        }
+    }
+
+    /// Get the position of the top-left corner of the cursor as a position on the screen.
+    pub fn as_screen_position(&self) -> Point {
+        Point {
+            x: START_X + TILE_SIZE as u16 * self.0.x,
+            y: START_Y + TILE_SIZE as u16 * self.0.y,
         }
     }
 }

@@ -24,14 +24,6 @@ pub static TILEMAP: Tileset = Tileset {
     image: include_bytes!("./assets/generated/tiles.ppm"),
 };
 
-/// Convert a point from the grid into a point on the gameboard.
-pub fn convert_grid_point(point: Point) -> Point {
-    Point {
-        x: START_X + TILE_SIZE as u16 * point.x,
-        y: START_Y + TILE_SIZE as u16 * point.y,
-    }
-}
-
 pub trait Draw {
     #[allow(unused_variables)]
     fn draw(&self) {
@@ -127,8 +119,6 @@ impl DrawPos for game_board::Cursor {
 
 impl Draw for game_board::Cursor {
     fn draw(&self) {
-        let pos = convert_grid_point(Point::from(*self));
-
-        self.draw_pos(pos);
+        self.draw_pos(self.as_screen_position());
     }
 }

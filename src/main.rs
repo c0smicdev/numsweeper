@@ -147,12 +147,11 @@ pub fn main() {
         match get_action() {
             Some(Action::Move(direction)) => {
                 let point = Point::from(cursor);
-
-                cursor.move_to(direction);
-
                 let cell = minefield.cell_at(point).unwrap();
 
-                cell.draw_pos(draw::convert_grid_point(point));
+                cell.draw_pos(cursor.as_screen_position());
+
+                cursor.move_to(direction);
                 cursor.draw();
 
                 timing::msleep(200);
