@@ -1,8 +1,20 @@
-use crate::eadk::Point;
+use crate::eadk::{
+    display::{SCREEN_HEIGHT, SCREEN_WIDTH},
+    Point,
+};
 use crate::game_board::{self, Cell, CellType, Status, COLUMNS, ROWS};
+use crate::point;
 use crate::tileset::{draw_tile, Tileset};
 
 pub const TILE_SIZE: u8 = 24;
+
+pub const MINEFIELD_WIDTH: u16 = game_board::ROWS * TILE_SIZE as u16;
+/// x coordinate to align the board to.
+pub const START_X: u16 = (SCREEN_WIDTH - MINEFIELD_WIDTH) / 2;
+
+pub const MINEFIELD_HEIGHT: u16 = game_board::COLUMNS * TILE_SIZE as u16;
+/// y coordinate to align the board to.
+pub const START_Y: u16 = (SCREEN_HEIGHT - MINEFIELD_HEIGHT) / 2;
 
 /// How many pixels are in a tile (because square -> tile_size squared).
 pub const PIXELS_PER_TILE: usize = TILE_SIZE as usize * TILE_SIZE as usize;
@@ -14,7 +26,14 @@ pub static TILEMAP: Tileset = Tileset {
 
 pub trait Draw {
     #[allow(unused_variables)]
-    fn draw(&self, pos: Point) {
+    fn draw(&self) {
+        unimplemented!()
+    }
+}
+
+pub trait DrawPos {
+    #[allow(unused_variables)]
+    fn draw_pos(&self, pos: Point) {
         unimplemented!()
     }
 }
@@ -57,28 +76,49 @@ impl From<Cell> for Point {
     }
 }
 
-impl Draw for game_board::Cell {
-    fn draw(&self, pos: Point) {
+impl DrawPos for game_board::Cell {
+    fn draw_pos(&self, pos: Point) {
         let tile = Point::from(*self);
 
         draw_tile::<PIXELS_PER_TILE>(&TILEMAP, pos, tile, 1, false)
     }
 }
 
-impl Draw for game_board::Minefield {
-    fn draw(&self, pos: Point) {
+impl DrawPos for game_board::Minefield {
+    fn draw_pos(&self, pos: Point) {
         for row in 0..ROWS {
             for column in 0..COLUMNS {
-                let cell = self.cell_at(row, column);
+                let cell = self.cell_at(point!(column, row));
                 if cell.is_none() {
                     return;
                 }
 
-                cell.unwrap().draw(Point {
-                    x: pos.x + TILE_SIZE as u16 * column as u16,
-                    y: pos.y + TILE_SIZE as u16 * row as u16,
+                cell.unwrap().draw_pos(Point {
+                    x: pos.x + TILE_SIZE as u16 * column,
+                    y: pos.y + TILE_SIZE as u16 * row,
                 })
             }
         }
+    }
+}
+
+impl Draw for game_board::Minefield {
+    fn draw(&self) {
+        self.draw_pos(Point {
+            x: START_X,
+            y: START_Y,
+        })
+    }
+}
+
+impl DrawPos for game_board::Cursor {
+    fn draw_pos(&self, pos: Point) {
+        draw_tile::<PIXELS_PER_TILE>(&TILEMAP, pos, Point { x: 12, y: 0 }, 1, true);
+    }
+}
+
+impl Draw for game_board::Cursor {
+    fn draw(&self) {
+        self.draw_pos(self.as_screen_position());
     }
 }
