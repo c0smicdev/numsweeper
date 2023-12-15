@@ -1,14 +1,18 @@
 // use core::fmt::Write;
 // use heapless::String;
 
+use heapless::Vec;
+
 use crate::{
     draw::{START_X, START_Y, TILE_SIZE},
-    eadk::Point,
-    Direction,
+    eadk::{random::rand_range, Point},
+    point, Direction,
 };
 
 pub const ROWS: u16 = 9;
 pub const COLUMNS: u16 = 9;
+
+pub const MINES: usize = 10;
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum Status {
@@ -31,6 +35,11 @@ pub struct Cell {
 }
 
 impl Cell {
+    pub const BOMB: Cell = Cell {
+        status: Status::Unopened,
+        cell_type: CellType::Bomb,
+    };
+
     pub fn new(status: Status, cell_type: CellType) -> Self {
         Cell { status, cell_type }
     }
@@ -58,6 +67,19 @@ impl Cell {
             Status::Opened => {}
         }
     }
+
+    pub fn count_up(&mut self) {
+        match self.cell_type {
+            CellType::Numbered(n) => {
+                // Cannot have more than eight neighbours
+                if n < 8 {
+                    self.cell_type = CellType::Numbered(n + 1);
+                }
+            }
+            CellType::Blank => self.cell_type = CellType::Numbered(1),
+            CellType::Bomb => {}
+        }
+    }
 }
 
 impl Default for Cell {
@@ -74,6 +96,37 @@ pub struct Minefield([Cell; (ROWS * COLUMNS) as usize]);
 impl Minefield {
     pub fn new(contents: [Cell; (ROWS * COLUMNS) as usize]) -> Self {
         Self(contents)
+    }
+
+    pub fn generate(starter: Point) -> Self {
+        let mut taken_points: Vec<Point, MINES> = Vec::new();
+
+        while taken_points.len() < MINES {
+            let point = point!(
+                rand_range(0, (COLUMNS - 1) as u32) as u16,
+                rand_range(0, (ROWS - 1) as u32) as u16
+            );
+
+            if point == starter {
+                continue;
+            }
+
+            if !taken_points.contains(&point) {
+                taken_points.push(point).unwrap();
+            }
+        }
+
+        let mut minefield = Minefield::default();
+
+        // Set bombs
+        for &point in &taken_points {
+            minefield.set_cell_at(point, Cell::BOMB);
+        }
+
+        // TODO: count number in adjacent cells to a bomb up
+        // reveal adjacent non-numbered tiles to starter spot
+
+        minefield
     }
 
     fn index(&self, pos: Point) -> usize {
