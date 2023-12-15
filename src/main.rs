@@ -3,6 +3,7 @@
 
 pub mod draw;
 pub mod eadk;
+pub mod game;
 pub mod game_board;
 pub mod tileset;
 
@@ -100,48 +101,15 @@ pub fn main() {
         Color::BLACK,
     );
 
+    let mut game_started = false;
+
     let mut minefield = Minefield::default();
-
-    minefield.set_cell_at(point!(0, 0), Cell::new(Status::Flagged, CellType::Bomb));
-    minefield.set_cell_at(point!(1, 0), Cell::new(Status::Opened, CellType::Blank));
-    minefield.set_cell_at(point!(2, 0), Cell::new(Status::Opened, CellType::Bomb));
-    minefield.set_cell_at(
-        point!(0, 1),
-        Cell::new(Status::Opened, CellType::Numbered(1)),
-    );
-    minefield.set_cell_at(
-        point!(1, 1),
-        Cell::new(Status::Opened, CellType::Numbered(2)),
-    );
-    minefield.set_cell_at(
-        point!(2, 1),
-        Cell::new(Status::Opened, CellType::Numbered(3)),
-    );
-    minefield.set_cell_at(
-        point!(3, 1),
-        Cell::new(Status::Opened, CellType::Numbered(4)),
-    );
-    minefield.set_cell_at(
-        point!(4, 1),
-        Cell::new(Status::Opened, CellType::Numbered(5)),
-    );
-    minefield.set_cell_at(
-        point!(5, 1),
-        Cell::new(Status::Opened, CellType::Numbered(6)),
-    );
-    minefield.set_cell_at(
-        point!(6, 1),
-        Cell::new(Status::Opened, CellType::Numbered(7)),
-    );
-    minefield.set_cell_at(
-        point!(7, 1),
-        Cell::new(Status::Opened, CellType::Numbered(8)),
-    );
-
     minefield.draw();
 
     let mut cursor = Cursor::new(0, 0);
     cursor.draw();
+
+    timing::msleep(500);
 
     loop {
         let action = get_action();
@@ -157,6 +125,12 @@ pub fn main() {
             }
             Some(Action::Exit) => {}
             Some(Action::Open) => {
+                if !game_started {
+                    minefield = Minefield::generate(Point::from(cursor));
+
+                    game_started = true;
+                }
+
                 let point = Point::from(cursor);
                 let cell = minefield.cell_at_mut(point).unwrap();
 
@@ -165,12 +139,14 @@ pub fn main() {
                 cursor.draw()
             }
             Some(Action::Flag) => {
-                let point = Point::from(cursor);
-                let cell = minefield.cell_at_mut(point).unwrap();
+                if game_started {
+                    let point = Point::from(cursor);
+                    let cell = minefield.cell_at_mut(point).unwrap();
 
-                cell.flag();
-                cell.draw_pos(cursor.as_screen_position());
-                cursor.draw()
+                    cell.flag();
+                    cell.draw_pos(cursor.as_screen_position());
+                    cursor.draw()
+                }
             }
             None => {}
         }

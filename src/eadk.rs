@@ -88,7 +88,7 @@ impl Point {
         let x: i32 = self.x as i32 + rhs.0;
         let y: i32 = self.y as i32 + rhs.1;
 
-        if x >= 0 || y >= 0 {
+        if x < 0 || y < 0 {
             return None;
         }
 

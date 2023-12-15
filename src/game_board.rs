@@ -123,7 +123,61 @@ impl Minefield {
             minefield.set_cell_at(point, Cell::BOMB);
         }
 
-        // TODO: count number in adjacent cells to a bomb up
+        for &point in &taken_points {
+            // Count all surrounding cells up.
+
+            // Choose the cell on the top left corner
+            let relative_point = point.checked_add((-1, -1));
+            // Check if the point is inside the board
+            if let Some(p) = relative_point {
+                if let Some(cell) = minefield.cell_at_mut(p) {
+                    cell.count_up();
+                }
+            }
+            let relative_point = point.checked_add((-1, 0));
+            if let Some(p) = relative_point {
+                if let Some(cell) = minefield.cell_at_mut(p) {
+                    cell.count_up();
+                }
+            }
+            let relative_point = point.checked_add((-1, 1));
+            if let Some(p) = relative_point {
+                if let Some(cell) = minefield.cell_at_mut(p) {
+                    cell.count_up();
+                }
+            }
+            let relative_point = point.checked_add((0, -1));
+            if let Some(p) = relative_point {
+                if let Some(cell) = minefield.cell_at_mut(p) {
+                    cell.count_up();
+                }
+            }
+            let relative_point = point.checked_add((0, 1));
+            if let Some(p) = relative_point {
+                if let Some(cell) = minefield.cell_at_mut(p) {
+                    cell.count_up();
+                }
+            }
+            let relative_point = point.checked_add((1, -1));
+            if let Some(p) = relative_point {
+                if let Some(cell) = minefield.cell_at_mut(p) {
+                    cell.count_up();
+                }
+            }
+            let relative_point = point.checked_add((1, 0));
+            if let Some(p) = relative_point {
+                if let Some(cell) = minefield.cell_at_mut(p) {
+                    cell.count_up();
+                }
+            }
+            let relative_point = point.checked_add((1, 1));
+            if let Some(p) = relative_point {
+                if let Some(cell) = minefield.cell_at_mut(p) {
+                    cell.count_up();
+                }
+            }
+        }
+
         // reveal adjacent non-numbered tiles to starter spot
 
         minefield
