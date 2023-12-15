@@ -291,13 +291,23 @@ pub mod battery {
     }
 }
 
-#[must_use]
-pub fn random() -> u32 {
-    unsafe { eadk_random() }
-}
+pub mod random {
+    fn map_range(from_range: (u32, u32), to_range: (u32, u32), s: u32) -> u32 {
+        to_range.0 + (s - from_range.0) * (to_range.1 - to_range.0) / (from_range.1 - from_range.0)
+    }
 
-extern "C" {
-    fn eadk_random() -> u32;
+    pub fn rand_range(min: u32, max: u32) -> u32 {
+        map_range((u32::MIN, u32::MAX), (min, max), random())
+    }
+
+    #[must_use]
+    pub fn random() -> u32 {
+        unsafe { eadk_random() }
+    }
+
+    extern "C" {
+        fn eadk_random() -> u32;
+    }
 }
 
 pub fn usb_is_plugged() -> bool {
