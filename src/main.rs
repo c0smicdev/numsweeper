@@ -3,13 +3,12 @@
 
 pub mod draw;
 pub mod eadk;
-pub mod game;
 pub mod game_board;
 pub mod tileset;
 
 use draw::{Draw, DrawPos};
 use eadk::{display, key, timing, Color, Point, Rect};
-use game_board::{Cell, CellType, Cursor, Minefield, Status};
+use game_board::{Cursor, Minefield};
 
 use crate::eadk::keyboard;
 
