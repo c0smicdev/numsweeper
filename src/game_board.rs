@@ -216,6 +216,12 @@ impl Minefield {
 
         Some(())
     }
+
+    pub fn clear_blank_cells_around(&mut self, pos: Point) {
+        // See https://codereview.stackexchange.com/questions/90108/recursively-evaluate-neighbors-in-a-two-dimensional-grid
+        // Or  https://www.youtube.com/watch?v=R4Nh-EgWjyQ&t=35
+        todo!("on selecting a tile, show all points that are empty")
+    }
 }
 
 impl Default for Minefield {
