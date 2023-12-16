@@ -1,6 +1,3 @@
-// use core::fmt::Write;
-// use heapless::String;
-
 use heapless::Vec;
 
 use crate::{
@@ -102,17 +99,22 @@ impl Minefield {
         let mut taken_points: Vec<Point, MINES> = Vec::new();
 
         while taken_points.len() < MINES {
-            let point = point!(
+            let bomb_pos = point!(
                 rand_range(0, (COLUMNS - 1) as u32) as u16,
                 rand_range(0, (ROWS - 1) as u32) as u16
             );
 
-            if point == starter {
+            // TODO: Disable spawning bombs in the tiles adjacent to the starter.
+            if bomb_pos == starter {
                 continue;
             }
 
-            if !taken_points.contains(&point) {
-                taken_points.push(point).unwrap();
+            if starter.neighbours().contains(&bomb_pos) {
+                continue;
+            }
+
+            if !taken_points.contains(&bomb_pos) {
+                taken_points.push(bomb_pos).unwrap();
             }
         }
 

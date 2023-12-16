@@ -4,7 +4,7 @@ use core::f32::consts::PI;
 
 use core::fmt::Write;
 use core::panic::PanicInfo;
-use heapless::String;
+use heapless::{String, Vec};
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -96,6 +96,37 @@ impl Point {
         let y = y as u16;
 
         Some(Point { x, y })
+    }
+
+    pub fn neighbours(&self) -> Vec<Point, 8> {
+        let mut neighbours = Vec::new();
+
+        if let Some(point) = self.checked_add((-1, -1)) {
+            neighbours.push(point).unwrap();
+        }
+        if let Some(point) = self.checked_add((-1, 0)) {
+            neighbours.push(point).unwrap();
+        }
+        if let Some(point) = self.checked_add((-1, 1)) {
+            neighbours.push(point).unwrap();
+        }
+        if let Some(point) = self.checked_add((0, -1)) {
+            neighbours.push(point).unwrap();
+        }
+        if let Some(point) = self.checked_add((0, 1)) {
+            neighbours.push(point).unwrap();
+        }
+        if let Some(point) = self.checked_add((1, -1)) {
+            neighbours.push(point).unwrap();
+        }
+        if let Some(point) = self.checked_add((1, 0)) {
+            neighbours.push(point).unwrap();
+        }
+        if let Some(point) = self.checked_add((1, 1)) {
+            neighbours.push(point).unwrap();
+        }
+
+        neighbours
     }
 }
 
