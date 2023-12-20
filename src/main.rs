@@ -8,7 +8,7 @@ pub mod tileset;
 
 use draw::{Draw, DrawPos};
 use eadk::{display, key, timing, Color, Point, Rect};
-use game_board::{Cursor, Minefield, Status};
+use game_board::{Cursor, Minefield};
 
 use crate::eadk::keyboard;
 
@@ -88,6 +88,118 @@ fn get_action() -> Option<Action> {
     None
 }
 
+#[derive(Debug, Copy, Clone)]
+pub struct Game {
+    started: bool,
+    mines_flagged: u8,
+
+    minefield: Minefield,
+    cursor: Cursor,
+}
+
+impl Game {
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    pub fn start(&mut self) {
+        self.started = true;
+
+        self.minefield = Minefield::generate(Point::from(self.cursor));
+        self.minefield.draw();
+        self.cursor.draw();
+    }
+
+    pub fn flag_mine(&mut self) {
+        self.mines_flagged += 1;
+    }
+
+    pub fn unflag_mine(&mut self) {
+        if self.mines_flagged > 0 {
+            self.mines_flagged -= 1;
+        }
+    }
+
+    pub fn move_cursor(&mut self, direction: Direction) {
+        let point = Point::from(self.cursor);
+        let cell = self.minefield.cell_at(point).unwrap();
+
+        cell.draw_pos(self.cursor.as_screen_position());
+
+        self.cursor.move_to(direction);
+        self.cursor.draw();
+    }
+
+    pub fn open_cell(&mut self) {
+        let point = Point::from(self.cursor);
+
+        let cell = self.minefield.cell_at_mut(point).unwrap();
+
+        if cell.is_blank() && !cell.is_open() {
+            self.minefield.clear_connected_blank_cells(point);
+            self.minefield.draw();
+        }
+
+        let cell = self.minefield.cell_at_mut(point).unwrap();
+        cell.open();
+        cell.draw_pos(self.cursor.as_screen_position());
+        self.cursor.draw();
+    }
+
+    pub fn play(&mut self) -> bool {
+        loop {
+            let action = get_action();
+            match action {
+                Some(Action::Move(direction)) => self.move_cursor(direction),
+                Some(Action::Exit) => {
+                    return false;
+                }
+                Some(Action::Open) => {
+                    if !self.started {
+                        self.start();
+                    } else {
+                        self.open_cell();
+                    }
+                }
+                Some(Action::Flag) => {
+                    if self.started {
+                        let point = Point::from(self.cursor);
+                        let cell = self.minefield.cell_at_mut(point).unwrap();
+
+                        cell.flag();
+                        cell.draw_pos(self.cursor.as_screen_position());
+                        self.cursor.draw()
+                    }
+                }
+                None => {}
+            }
+
+            if action.is_some() && action != Some(Action::Exit) {
+                timing::msleep(200);
+            }
+        }
+    }
+}
+
+impl Default for Game {
+    fn default() -> Self {
+        Self {
+            started: false,
+            mines_flagged: 8,
+
+            minefield: Minefield::default(),
+            cursor: Cursor::new(0, 0),
+        }
+    }
+}
+
+impl Draw for Game {
+    fn draw(&self) {
+        self.minefield.draw();
+        self.cursor.draw();
+    }
+}
+
 #[no_mangle]
 pub fn main() {
     display::push_rect_uniform(
@@ -100,65 +212,14 @@ pub fn main() {
         Color::BLACK,
     );
 
-    let mut game_started = false;
-
-    let mut minefield = Minefield::default();
-    minefield.draw();
-
-    let mut cursor = Cursor::new(0, 0);
-    cursor.draw();
-
-    timing::msleep(500);
+    let mut game = Game::new();
+    game.draw();
 
     loop {
-        let action = get_action();
-        match action {
-            Some(Action::Move(direction)) => {
-                let point = Point::from(cursor);
-                let cell = minefield.cell_at(point).unwrap();
-
-                cell.draw_pos(cursor.as_screen_position());
-
-                cursor.move_to(direction);
-                cursor.draw();
-            }
-            Some(Action::Exit) => {}
-            Some(Action::Open) => {
-                if !game_started {
-                    minefield = Minefield::generate(Point::from(cursor));
-                    minefield.draw();
-                    cursor.draw();
-
-                    game_started = true;
-                } else {
-                    let point = Point::from(cursor);
-
-                    let cell = minefield.cell_at_mut(point).unwrap();
-                    if cell.is_blank() && cell.status == Status::Unopened {
-                        minefield.clear_connected_blank_cells(point);
-                    }
-
-                    let cell = minefield.cell_at_mut(point).unwrap();
-                    cell.open();
-                    cell.draw_pos(cursor.as_screen_position());
-                    cursor.draw();
-                }
-            }
-            Some(Action::Flag) => {
-                if game_started {
-                    let point = Point::from(cursor);
-                    let cell = minefield.cell_at_mut(point).unwrap();
-
-                    cell.flag();
-                    cell.draw_pos(cursor.as_screen_position());
-                    cursor.draw()
-                }
-            }
-            None => {}
-        }
-
-        if action.is_some() && action != Some(Action::Exit) {
-            timing::msleep(200);
+        timing::msleep(500);
+        // TODO: Use more idiomatic way of indicating if the player wishes to replay
+        if !game.play() {
+            break;
         }
     }
 }

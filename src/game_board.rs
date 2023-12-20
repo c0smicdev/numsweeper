@@ -54,6 +54,10 @@ impl Cell {
         self.cell_type == CellType::Blank
     }
 
+    pub fn is_open(&self) -> bool {
+        self.status == Status::Opened
+    }
+
     pub fn open(&mut self) {
         match self.status {
             Status::Flagged => self.status = Status::Unopened,
@@ -93,6 +97,7 @@ impl Default for Cell {
     }
 }
 
+#[derive(Debug, Clone, Copy)]
 pub struct Minefield([Cell; (ROWS * COLUMNS) as usize]);
 
 impl Minefield {
@@ -213,7 +218,7 @@ impl Default for Minefield {
     }
 }
 
-#[derive(Copy, Clone)]
+#[derive(Debug, Copy, Clone)]
 pub struct Cursor(Point);
 
 impl Cursor {
