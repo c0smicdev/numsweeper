@@ -4,7 +4,9 @@ use core::f32::consts::PI;
 
 use core::fmt::Write;
 use core::panic::PanicInfo;
-use heapless::String;
+use heapless::{String, Vec};
+
+use crate::game_board::{COLUMNS, ROWS};
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -70,7 +72,7 @@ pub struct Rect {
 }
 
 #[repr(C)]
-#[derive(Clone, Copy)]
+#[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Point {
     pub x: u16,
     pub y: u16,
@@ -82,6 +84,55 @@ impl Point {
     #[must_use]
     pub const fn new(x: u16, y: u16) -> Self {
         Self { x, y }
+    }
+
+    pub fn checked_add(self, rhs: (i32, i32)) -> Option<Self> {
+        let x: i32 = self.x as i32 + rhs.0;
+        let y: i32 = self.y as i32 + rhs.1;
+
+        if x < 0 || y < 0 {
+            return None;
+        }
+
+        let x = x as u16;
+        let y = y as u16;
+
+        if x >= COLUMNS || y >= ROWS {
+            return None;
+        }
+
+        Some(Point { x, y })
+    }
+
+    pub fn neighbours(&self) -> Vec<Point, 8> {
+        let mut neighbours = Vec::new();
+
+        if let Some(point) = self.checked_add((-1, -1)) {
+            neighbours.push(point).unwrap();
+        }
+        if let Some(point) = self.checked_add((-1, 0)) {
+            neighbours.push(point).unwrap();
+        }
+        if let Some(point) = self.checked_add((-1, 1)) {
+            neighbours.push(point).unwrap();
+        }
+        if let Some(point) = self.checked_add((0, -1)) {
+            neighbours.push(point).unwrap();
+        }
+        if let Some(point) = self.checked_add((0, 1)) {
+            neighbours.push(point).unwrap();
+        }
+        if let Some(point) = self.checked_add((1, -1)) {
+            neighbours.push(point).unwrap();
+        }
+        if let Some(point) = self.checked_add((1, 0)) {
+            neighbours.push(point).unwrap();
+        }
+        if let Some(point) = self.checked_add((1, 1)) {
+            neighbours.push(point).unwrap();
+        }
+
+        neighbours
     }
 }
 
@@ -291,13 +342,34 @@ pub mod battery {
     }
 }
 
-#[must_use]
-pub fn random() -> u32 {
-    unsafe { eadk_random() }
-}
+pub mod random {
+    fn map_range(from_range: (u32, u32), to_range: (u32, u32), s: u32) -> u32 {
+        fn convert(range: (u32, u32)) -> (f64, f64) {
+            (range.0 as f64, range.1 as f64)
+        }
 
-extern "C" {
-    fn eadk_random() -> u32;
+        let from_range = convert(from_range);
+        let to_range = convert(to_range);
+        let s = s as f64;
+
+        let result = to_range.0
+            + (s - from_range.0) * (to_range.1 - to_range.0) / (from_range.1 - from_range.0);
+
+        result as u32
+    }
+
+    pub fn rand_range(min: u32, max: u32) -> u32 {
+        map_range((u32::MIN, u32::MAX), (min, max), random())
+    }
+
+    #[must_use]
+    pub fn random() -> u32 {
+        unsafe { eadk_random() }
+    }
+
+    extern "C" {
+        fn eadk_random() -> u32;
+    }
 }
 
 pub fn usb_is_plugged() -> bool {

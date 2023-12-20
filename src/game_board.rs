@@ -1,14 +1,16 @@
-// use core::fmt::Write;
-// use heapless::String;
+use heapless::Vec;
 
 use crate::{
     draw::{START_X, START_Y, TILE_SIZE},
-    eadk::Point,
-    Direction,
+    eadk::{random::rand_range, Point},
+    point, Direction,
 };
 
 pub const ROWS: u16 = 9;
 pub const COLUMNS: u16 = 9;
+pub const TILES: usize = (ROWS * COLUMNS) as usize;
+
+pub const MINES: usize = 10;
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum Status {
@@ -17,20 +19,25 @@ pub enum Status {
     Flagged,
 }
 
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone, Copy, PartialEq)]
 pub enum CellType {
     Blank,
     Numbered(u8),
     Bomb,
 }
 
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Cell {
     pub status: Status,
     pub cell_type: CellType,
 }
 
 impl Cell {
+    pub const BOMB_UNOPENED: Cell = Cell {
+        status: Status::Unopened,
+        cell_type: CellType::Bomb,
+    };
+
     pub fn new(status: Status, cell_type: CellType) -> Self {
         Cell { status, cell_type }
     }
@@ -41,6 +48,10 @@ impl Cell {
 
     pub fn cell_type(&self) -> CellType {
         self.cell_type
+    }
+
+    pub fn is_blank(&self) -> bool {
+        self.cell_type == CellType::Blank
     }
 
     pub fn open(&mut self) {
@@ -56,6 +67,19 @@ impl Cell {
             Status::Flagged => self.status = Status::Unopened,
             Status::Unopened => self.status = Status::Flagged,
             Status::Opened => {}
+        }
+    }
+
+    pub fn count_up(&mut self) {
+        match self.cell_type {
+            CellType::Numbered(n) => {
+                // Cannot have more than eight neighbours
+                if n < 8 {
+                    self.cell_type = CellType::Numbered(n + 1);
+                }
+            }
+            CellType::Blank => self.cell_type = CellType::Numbered(1),
+            CellType::Bomb => {}
         }
     }
 }
@@ -74,6 +98,48 @@ pub struct Minefield([Cell; (ROWS * COLUMNS) as usize]);
 impl Minefield {
     pub fn new(contents: [Cell; (ROWS * COLUMNS) as usize]) -> Self {
         Self(contents)
+    }
+
+    pub fn generate(starter: Point) -> Self {
+        let mut taken_points: Vec<Point, MINES> = Vec::new();
+
+        while taken_points.len() < MINES {
+            let bomb_pos = point!(
+                rand_range(0, (COLUMNS - 1) as u32) as u16,
+                rand_range(0, (ROWS - 1) as u32) as u16
+            );
+
+            // TODO: Disable spawning bombs in the tiles adjacent to the starter.
+            if bomb_pos == starter {
+                continue;
+            }
+
+            if starter.neighbours().contains(&bomb_pos) {
+                continue;
+            }
+
+            if !taken_points.contains(&bomb_pos) {
+                taken_points.push(bomb_pos).unwrap();
+            }
+        }
+
+        let mut minefield = Minefield::default();
+
+        // Set bombs
+        for &point in &taken_points {
+            minefield.set_cell_at(point, Cell::BOMB_UNOPENED);
+        }
+
+        for &point in &taken_points {
+            // Count all surrounding cells up.
+            for neighbour in point.neighbours() {
+                minefield.cell_at_mut(neighbour).unwrap().count_up();
+            }
+        }
+
+        minefield.clear_connected_blank_cells(starter);
+
+        minefield
     }
 
     fn index(&self, pos: Point) -> usize {
@@ -106,6 +172,38 @@ impl Minefield {
         self.0[self.index(pos)] = value;
 
         Some(())
+    }
+
+    pub fn clear_connected_blank_cells(&mut self, start: Point) {
+        let mut visited: Vec<Point, TILES> = Vec::new();
+        let mut to_visit: Vec<Point, TILES> = Vec::new();
+
+        self.cell_at_mut(start).unwrap().open();
+        visited.push(start).unwrap();
+
+        for neighbour in start.neighbours() {
+            to_visit.push(neighbour).unwrap();
+        }
+
+        while !to_visit.is_empty() {
+            // We can unwrap safely since we're sure `to_visit` isn't empty
+            let point = to_visit.pop().unwrap();
+
+            if visited.contains(&point) {
+                continue;
+            }
+
+            let cell = self.cell_at_mut(point).unwrap();
+            cell.open();
+
+            if cell.is_blank() {
+                for neighbour in point.neighbours() {
+                    to_visit.push(neighbour).unwrap();
+                }
+            }
+
+            visited.push(point).unwrap();
+        }
     }
 }
 
