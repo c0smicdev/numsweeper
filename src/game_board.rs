@@ -8,6 +8,7 @@ use crate::{
 
 pub const ROWS: u16 = 9;
 pub const COLUMNS: u16 = 9;
+pub const TILES: usize = (ROWS * COLUMNS) as usize;
 
 pub const MINES: usize = 10;
 
@@ -18,21 +19,21 @@ pub enum Status {
     Flagged,
 }
 
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone, Copy, PartialEq)]
 pub enum CellType {
     Blank,
     Numbered(u8),
     Bomb,
 }
 
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Cell {
     pub status: Status,
     pub cell_type: CellType,
 }
 
 impl Cell {
-    pub const BOMB: Cell = Cell {
+    pub const BOMB_UNOPENED: Cell = Cell {
         status: Status::Unopened,
         cell_type: CellType::Bomb,
     };
@@ -47,6 +48,10 @@ impl Cell {
 
     pub fn cell_type(&self) -> CellType {
         self.cell_type
+    }
+
+    pub fn is_blank(&self) -> bool {
+        self.cell_type == CellType::Blank
     }
 
     pub fn open(&mut self) {
@@ -122,7 +127,7 @@ impl Minefield {
 
         // Set bombs
         for &point in &taken_points {
-            minefield.set_cell_at(point, Cell::BOMB);
+            minefield.set_cell_at(point, Cell::BOMB_UNOPENED);
         }
 
         for &point in &taken_points {
@@ -132,7 +137,7 @@ impl Minefield {
             }
         }
 
-        // reveal adjacent non-numbered tiles to starter spot
+        minefield.clear_connected_blank_cells(starter);
 
         minefield
     }
@@ -169,10 +174,36 @@ impl Minefield {
         Some(())
     }
 
-    pub fn clear_blank_cells_around(&mut self, pos: Point) {
-        // See https://codereview.stackexchange.com/questions/90108/recursively-evaluate-neighbors-in-a-two-dimensional-grid
-        // Or  https://www.youtube.com/watch?v=R4Nh-EgWjyQ&t=35
-        todo!("on selecting a tile, show all points that are empty")
+    pub fn clear_connected_blank_cells(&mut self, start: Point) {
+        let mut visited: Vec<Point, TILES> = Vec::new();
+        let mut to_visit: Vec<Point, TILES> = Vec::new();
+
+        self.cell_at_mut(start).unwrap().open();
+        visited.push(start).unwrap();
+
+        for neighbour in start.neighbours() {
+            to_visit.push(neighbour).unwrap();
+        }
+
+        while !to_visit.is_empty() {
+            // We can unwrap safely since we're sure `to_visit` isn't empty
+            let point = to_visit.pop().unwrap();
+
+            if visited.contains(&point) {
+                continue;
+            }
+
+            let cell = self.cell_at_mut(point).unwrap();
+            cell.open();
+
+            if cell.is_blank() {
+                for neighbour in point.neighbours() {
+                    to_visit.push(neighbour).unwrap();
+                }
+            }
+
+            visited.push(point).unwrap();
+        }
     }
 }
 

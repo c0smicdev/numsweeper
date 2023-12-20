@@ -8,7 +8,7 @@ pub mod tileset;
 
 use draw::{Draw, DrawPos};
 use eadk::{display, key, timing, Color, Point, Rect};
-use game_board::{Cursor, Minefield};
+use game_board::{Cursor, Minefield, Status};
 
 use crate::eadk::keyboard;
 
@@ -126,16 +126,23 @@ pub fn main() {
             Some(Action::Open) => {
                 if !game_started {
                     minefield = Minefield::generate(Point::from(cursor));
+                    minefield.draw();
+                    cursor.draw();
 
                     game_started = true;
+                } else {
+                    let point = Point::from(cursor);
+
+                    let cell = minefield.cell_at_mut(point).unwrap();
+                    if cell.is_blank() && cell.status == Status::Unopened {
+                        minefield.clear_connected_blank_cells(point);
+                    }
+
+                    let cell = minefield.cell_at_mut(point).unwrap();
+                    cell.open();
+                    cell.draw_pos(cursor.as_screen_position());
+                    cursor.draw();
                 }
-
-                let point = Point::from(cursor);
-                let cell = minefield.cell_at_mut(point).unwrap();
-
-                cell.open();
-                cell.draw_pos(cursor.as_screen_position());
-                cursor.draw()
             }
             Some(Action::Flag) => {
                 if game_started {

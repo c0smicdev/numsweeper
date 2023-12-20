@@ -6,6 +6,8 @@ use core::fmt::Write;
 use core::panic::PanicInfo;
 use heapless::{String, Vec};
 
+use crate::game_board::{COLUMNS, ROWS};
+
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct Color {
@@ -94,6 +96,10 @@ impl Point {
 
         let x = x as u16;
         let y = y as u16;
+
+        if x >= COLUMNS || y >= ROWS {
+            return None;
+        }
 
         Some(Point { x, y })
     }
