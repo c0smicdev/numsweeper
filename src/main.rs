@@ -6,9 +6,15 @@ pub mod eadk;
 pub mod game_board;
 pub mod tileset;
 
+use core::fmt::Write;
+
 use draw::{Draw, DrawPos};
-use eadk::{display, key, timing, Color, Point, Rect};
-use game_board::{Cursor, Minefield};
+use eadk::{
+    display::{self, SCREEN_HEIGHT, SCREEN_WIDTH},
+    key, timing, Color, Point, Rect,
+};
+use game_board::{Cursor, Minefield, MINES};
+use heapless::String;
 
 use crate::eadk::keyboard;
 
@@ -110,16 +116,6 @@ impl Game {
         self.cursor.draw();
     }
 
-    pub fn flag_mine(&mut self) {
-        self.mines_flagged += 1;
-    }
-
-    pub fn unflag_mine(&mut self) {
-        if self.mines_flagged > 0 {
-            self.mines_flagged -= 1;
-        }
-    }
-
     pub fn move_cursor(&mut self, direction: Direction) {
         let point = Point::from(self.cursor);
         let cell = self.minefield.cell_at(point).unwrap();
@@ -146,6 +142,21 @@ impl Game {
         self.cursor.draw();
     }
 
+    pub fn flag_cell(&mut self) {
+        let point = Point::from(self.cursor);
+        let cell = self.minefield.cell_at_mut(point).unwrap();
+
+        if !cell.is_flagged() && cell.is_bomb() {
+            self.mines_flagged += 1;
+        } else if cell.is_flagged() && cell.is_bomb() && self.mines_flagged > 0 {
+            self.mines_flagged -= 1;
+        }
+
+        cell.flag();
+        cell.draw_pos(self.cursor.as_screen_position());
+        self.cursor.draw();
+    }
+
     pub fn play(&mut self) -> bool {
         loop {
             let action = get_action();
@@ -163,12 +174,7 @@ impl Game {
                 }
                 Some(Action::Flag) => {
                     if self.started {
-                        let point = Point::from(self.cursor);
-                        let cell = self.minefield.cell_at_mut(point).unwrap();
-
-                        cell.flag();
-                        cell.draw_pos(self.cursor.as_screen_position());
-                        self.cursor.draw()
+                        self.flag_cell();
                     }
                 }
                 None => {}
@@ -185,7 +191,7 @@ impl Default for Game {
     fn default() -> Self {
         Self {
             started: false,
-            mines_flagged: 8,
+            mines_flagged: 0,
 
             minefield: Minefield::default(),
             cursor: Cursor::new(0, 0),

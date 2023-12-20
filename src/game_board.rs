@@ -54,8 +54,16 @@ impl Cell {
         self.cell_type == CellType::Blank
     }
 
+    pub fn is_bomb(&self) -> bool {
+        self.cell_type == CellType::Bomb
+    }
+
     pub fn is_open(&self) -> bool {
         self.status == Status::Opened
+    }
+
+    pub fn is_flagged(&self) -> bool {
+        self.status == Status::Flagged
     }
 
     pub fn open(&mut self) {
