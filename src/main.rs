@@ -6,15 +6,12 @@ pub mod eadk;
 pub mod game_board;
 pub mod tileset;
 
-use core::fmt::Write;
-
 use draw::{Draw, DrawPos};
 use eadk::{
     display::{self, SCREEN_HEIGHT, SCREEN_WIDTH},
     key, timing, Color, Point, Rect,
 };
 use game_board::{Cursor, Minefield, MINES};
-use heapless::String;
 
 use crate::eadk::keyboard;
 
@@ -51,6 +48,17 @@ pub enum Action {
     Flag,
     Open,
     Move(Direction),
+}
+
+impl Action {
+    pub fn sleep_time(&self) -> u32 {
+        match &self {
+            Self::Exit => 0,
+            Self::Flag => 300,
+            Self::Open => 300,
+            Self::Move(_) => 200,
+        }
+    }
 }
 
 fn get_action() -> Option<Action> {
@@ -157,6 +165,35 @@ impl Game {
         self.cursor.draw();
     }
 
+    pub fn show_win_screen(&self) -> bool {
+        display::push_rect_uniform(
+            Rect {
+                x: 0,
+                y: 0,
+                width: SCREEN_WIDTH,
+                height: SCREEN_HEIGHT,
+            },
+            Color::BLACK,
+        );
+
+        display::draw_string_centered("Congratulations!", 30, true, Color::WHITE, Color::BLACK);
+        display::draw_string_centered("You won!", 50, true, Color::WHITE, Color::BLACK);
+
+        display::draw_string_centered("Press", 80, false, Color::WHITE, Color::BLACK);
+        display::draw_string_centered("OK to play again", 85, false, Color::WHITE, Color::BLACK);
+        display::draw_string_centered("BACK to exit", 100, false, Color::WHITE, Color::BLACK);
+
+        timing::msleep(1000);
+
+        loop {
+            return match get_action() {
+                Some(Action::Exit | Action::Flag) => false,
+                Some(Action::Open) => true,
+                _ => continue,
+            };
+        }
+    }
+
     pub fn play(&mut self) -> bool {
         loop {
             let action = get_action();
@@ -180,8 +217,12 @@ impl Game {
                 None => {}
             }
 
-            if action.is_some() && action != Some(Action::Exit) {
-                timing::msleep(200);
+            if self.mines_flagged == MINES as u8 {
+                return self.show_win_screen();
+            }
+
+            if let Some(action) = action {
+                timing::msleep(action.sleep_time());
             }
         }
     }

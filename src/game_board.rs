@@ -211,7 +211,9 @@ impl Minefield {
 
             if cell.is_blank() {
                 for neighbour in point.neighbours() {
-                    to_visit.push(neighbour).unwrap();
+                    if !to_visit.contains(&neighbour) {
+                        to_visit.push(neighbour).unwrap();
+                    }
                 }
             }
 
