@@ -24,6 +24,7 @@ pub enum CellType {
     Blank,
     Numbered(u8),
     Bomb,
+    BombAlt,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -54,6 +55,18 @@ impl Cell {
         self.cell_type == CellType::Blank
     }
 
+    pub fn is_bomb(&self) -> bool {
+        self.cell_type == CellType::Bomb
+    }
+
+    pub fn is_open(&self) -> bool {
+        self.status == Status::Opened
+    }
+
+    pub fn is_flagged(&self) -> bool {
+        self.status == Status::Flagged
+    }
+
     pub fn open(&mut self) {
         match self.status {
             Status::Flagged => self.status = Status::Unopened,
@@ -79,7 +92,7 @@ impl Cell {
                 }
             }
             CellType::Blank => self.cell_type = CellType::Numbered(1),
-            CellType::Bomb => {}
+            CellType::Bomb | CellType::BombAlt => {}
         }
     }
 }
@@ -93,6 +106,7 @@ impl Default for Cell {
     }
 }
 
+#[derive(Debug, Clone, Copy)]
 pub struct Minefield([Cell; (ROWS * COLUMNS) as usize]);
 
 impl Minefield {
@@ -198,7 +212,9 @@ impl Minefield {
 
             if cell.is_blank() {
                 for neighbour in point.neighbours() {
-                    to_visit.push(neighbour).unwrap();
+                    if !to_visit.contains(&neighbour) {
+                        to_visit.push(neighbour).unwrap();
+                    }
                 }
             }
 
@@ -213,7 +229,7 @@ impl Default for Minefield {
     }
 }
 
-#[derive(Copy, Clone)]
+#[derive(Debug, Copy, Clone)]
 pub struct Cursor(Point);
 
 impl Cursor {

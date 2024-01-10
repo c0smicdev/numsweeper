@@ -21,6 +21,9 @@ impl Color {
     pub const WHITE: Self = Self::from_rgb888(255, 255, 255);
     pub const BLACK: Self = Self::from_rgb888(0, 0, 0);
 
+    pub const LIGHT: Self = Self::from_rgb888(155, 188, 15);
+    pub const DARK: Self = Self::from_rgb888(15, 56, 15);
+
     #[must_use]
     pub const fn new(rgb565: u16) -> Self {
         Self { rgb565 }
@@ -231,6 +234,11 @@ pub mod display {
     pub const SCREEN_WIDTH: u16 = 320;
     pub const SCREEN_HEIGHT: u16 = 240;
 
+    /// Width in pixels of a large character
+    pub const LARGE_CHAR_WIDTH: u16 = 9;
+    /// Width in pixels of a small character
+    pub const SMALL_CHAR_WIDTH: u16 = 6;
+
     pub fn push_rect(rect: Rect, pixels: &[Color]) {
         unsafe {
             eadk_display_push_rect(rect, pixels.as_ptr());
@@ -259,6 +267,47 @@ pub mod display {
         unsafe {
             eadk_display_draw_string(string.as_ptr(), pos, large, text_color, background_color);
         }
+    }
+
+    pub fn draw_string_centered(
+        string: &str,
+        y_pos: u16,
+        large: bool,
+        text_color: Color,
+        background_color: Color,
+    ) {
+        let character_width = if large {
+            LARGE_CHAR_WIDTH
+        } else {
+            SMALL_CHAR_WIDTH
+        };
+
+        let string_width = string.len() as u16 * character_width;
+        let padding = SCREEN_WIDTH - string_width;
+        let padding_left = padding / 2;
+
+        draw_string(
+            string,
+            Point {
+                x: padding_left,
+                y: y_pos,
+            },
+            large,
+            text_color,
+            background_color,
+        );
+    }
+
+    pub fn blank_background() {
+        push_rect_uniform(
+            Rect {
+                x: 0,
+                y: 0,
+                width: SCREEN_WIDTH,
+                height: SCREEN_HEIGHT,
+            },
+            Color::DARK,
+        );
     }
 
     pub fn wait_for_vblank() {
