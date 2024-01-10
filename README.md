@@ -1,6 +1,33 @@
 # Numwsweeper
 
-Play Minesweeper on your Numworks calculator!
+Play Minesweeper on your NumWorks calculator!
+
+## Building
+
+Before building, make sure you have [ImageMagick](https://imagemagick.org/index.php) installed. It is necessary for converting the sprites to the correct format.
+
+Once ImageMagick is installed, clone the directory.
+
+```bash
+git clone https://codeberg.org/c0smic/numsweeper
+cd numsweeper
+```
+
+Connect your calculator to your PC and then run `cargo`.
+
+```bash
+cargo run
+```
+
+Enjoy the game.
+
+### Troubleshooting
+<details>
+<summary>Show/Hide</summary>
+Sometimes, the calculator will crash when opening the app for the first time.
+
+Let the calculator reboot and re-flash the app. It should now work.
+</details>
 
 
 ## License
@@ -10,3 +37,9 @@ The original contributions to [`epsilon-sample-app-rust`](https://github.com/num
 
 ## Credits
 - [`numworks_utils`](https://github.com/Tatone26/Numworks-python-games/tree/main/apps/numworks_utils) by [Tatone26](https://github.com/Tatone26). Licensed under [The Unlicense](https://github.com/Tatone26/Numworks-python-games/blob/main/LICENSE).
+
+## Disclaimer
+
+We are not affiliated, associated, authorized, endorsed by, or in any way officially connected with NumWorks, or any of its subsidiaries or its affiliates. The official NumWorks website can be found at https://www.numworks.com/.
+
+The names NumWorks as well as related names, marks, emblems and images are registered trademarks of their respective owners.
