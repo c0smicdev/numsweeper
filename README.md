@@ -1,54 +1,45 @@
-# Sample Rust app for Epsilon
+# Numwsweeper
 
-[![Build](https://github.com/numworks/epsilon-sample-app-rust/actions/workflows/build.yml/badge.svg)](https://github.com/numworks/epsilon-sample-app-rust/actions/workflows/build.yml)
+Play Minesweeper on your NumWorks calculator!
 
-<img src="/doc/screenshots.gif?raw=true" alt="Sample Rust app for the NumWorks graphing calculator" width="300" align="right">
+## Building
 
-This is a sample [Rust](https://www.rust-lang.org) app to use on a [NumWorks calculator](https://www.numworks.com). Yes, you can now use Rust to write code for a graphing calculator!
+Before building, make sure you have [ImageMagick](https://imagemagick.org/index.php) installed. It is necessary for converting the sprites to the correct format.
 
-```rust
-fn eadk_main() {
-    for _ in 0..100 {
-        let c = eadk::Color { rgb565: random_u16() };
-        let r = eadk::Rect { x: random_coordinate(), y: random_coordinate(), width: random_coordinate(), height: random_coordinate() };
-        eadk::display::push_rect_uniform(r, c);
-    }
-    loop {}
-}
+Once ImageMagick is installed, clone the directory.
+
+```bash
+git clone https://codeberg.org/c0smic/numsweeper
+cd numsweeper
 ```
 
-## Build the app
+Connect your calculator to your PC and then run `cargo`.
 
-To build this sample app, you will need to install an embedded ARM rust compiler as well as [Node.js](https://nodejs.org/en/). The SDK for Epsilon apps is shipped as an npm module called [nwlink](https://www.npmjs.com/package/nwlink) that will automatically be installed at compile time.
-
-```shell
-brew install rustup node # Or equivalent on your OS
-rustup-init
-rustup target add thumbv7em-none-eabihf
-cargo build
-```
-
-## Run the app
-
-The app is sent over to the calculator using the DFU protocol over USB.
-
-```shell
-# Now connect your NumWorks calculator to your computer using the USB cable
+```bash
 cargo run
 ```
 
-## Notes
+Enjoy the game.
 
-The NumWorks calculator runs [Epsilon](http://github.com/numworks/epsilon), a tailor-made calculator operating system. Starting from version 16, Epsilon allows installing custom binary apps. To run this sample app, make sure your calculator is up-to-date by visiting https://my.numworks.com.
+### Troubleshooting
+<details>
+<summary>Show/Hide</summary>
+Sometimes, the calculator will crash when opening the app for the first time.
 
-Due to the embedded nature of Epsilon, the Rust app has to be `no_std`. The interface that an app can use to interact with the OS is essentially a short list of system calls. Feel free to browse the [code of Epsilon](http://github.com/numworks/epsilon) itself if you want to get an in-depth look.
+Let the calculator reboot and re-flash the app. It should now work.
+</details>
 
-Please note that any custom app is removed when resetting the calculator.
 
 ## License
+All original code is licensed under the [MIT License](https://codeberg.org/c0smic/numsweeper/src/branch/master/LICENSE).
 
-This sample app is distributed under the terms of the BSD License. See LICENSE for details.
+The original contributions to [`epsilon-sample-app-rust`](https://github.com/numworks/epsilon-sample-app-rust) are licensed under the [BSD-3-Clause license](https://github.com/numworks/epsilon-sample-app-rust/blob/).
 
-## Trademarks
+## Credits
+- [`numworks_utils`](https://github.com/Tatone26/Numworks-python-games/tree/main/apps/numworks_utils) by [Tatone26](https://github.com/Tatone26). Licensed under [The Unlicense](https://github.com/Tatone26/Numworks-python-games/blob/main/LICENSE).
 
-NumWorks and Rust are a registered trademarks.
+## Disclaimer
+
+We are not affiliated, associated, authorized, endorsed by, or in any way officially connected with NumWorks, or any of its subsidiaries or its affiliates. The official NumWorks website can be found at https://www.numworks.com/.
+
+The names NumWorks as well as related names, marks, emblems and images are registered trademarks of their respective owners.
