@@ -7,11 +7,8 @@ pub mod game_board;
 pub mod tileset;
 
 use draw::{Draw, DrawPos};
-use eadk::{
-    display::{self, SCREEN_HEIGHT, SCREEN_WIDTH},
-    key, timing, Color, Point, Rect,
-};
-use game_board::{Cursor, Minefield, MINES};
+use eadk::{display, key, timing, Color, Point};
+use game_board::{Cell, CellType, Cursor, Minefield, Status, MINES};
 
 use crate::eadk::keyboard;
 
@@ -170,16 +167,41 @@ impl Game {
         self.cursor.draw();
     }
 
+    pub fn play_again(&self) -> ExitStatus {
+        loop {
+            let state = keyboard::scan();
+
+            if state.key_down(key::OK) {
+                return ExitStatus::Replay;
+            }
+
+            if state.key_down(key::BACK) || state.key_down(key::HOME) {
+                return ExitStatus::Exit;
+            }
+        }
+    }
+
     pub fn show_win_screen(&self) {
-        display::black_screen();
+        display::blank_background();
 
-        display::draw_string_centered("Congratulations!\0", 30, true, Color::WHITE, Color::BLACK);
-        display::draw_string_centered("You won!\0", 50, true, Color::WHITE, Color::BLACK);
+        display::draw_string_centered("Congratulations!\0", 30, true, Color::LIGHT, Color::DARK);
+        display::draw_string_centered("You won!\0", 50, true, Color::LIGHT, Color::DARK);
 
-        display::draw_string_centered("Press\0", 90, false, Color::WHITE, Color::BLACK);
+        display::draw_string_centered("Press\0", 90, false, Color::LIGHT, Color::DARK);
         // We print this first so that the overhanging "y" in "OK to play again" gets printed over this
-        display::draw_string_centered("BACK to exit\0", 120, false, Color::WHITE, Color::BLACK);
-        display::draw_string_centered("OK to play again\0", 105, false, Color::WHITE, Color::BLACK);
+        display::draw_string_centered("BACK to exit\0", 120, false, Color::LIGHT, Color::DARK);
+        display::draw_string_centered("OK to play again\0", 105, false, Color::LIGHT, Color::DARK);
+    }
+
+    pub fn show_lose_screen(&self) {
+        display::blank_background();
+
+        display::draw_string_centered("You lose.\0", 30, true, Color::LIGHT, Color::DARK);
+
+        display::draw_string_centered("Press\0", 90, false, Color::LIGHT, Color::DARK);
+        // We print this first so that the overhanging "y" in "OK to play again" gets printed over this
+        display::draw_string_centered("BACK to exit\0", 120, false, Color::LIGHT, Color::DARK);
+        display::draw_string_centered("OK to play again\0", 105, false, Color::LIGHT, Color::DARK);
     }
 
     pub fn play(&mut self) -> ExitStatus {
@@ -195,6 +217,26 @@ impl Game {
                         self.start();
                     } else {
                         self.open_cell();
+
+                        let cell = self.minefield.cell_at(Point::from(self.cursor)).unwrap();
+
+                        let bomb = Cell::new(Status::Opened, CellType::Bomb);
+                        let bomb_alt = Cell::new(Status::Opened, CellType::BombAlt);
+                        let pos = self.cursor.as_screen_position();
+
+                        if cell.is_bomb() {
+                            for _ in 0..3 {
+                                timing::msleep(500);
+                                bomb_alt.draw_pos(pos);
+                                timing::msleep(500);
+                                bomb.draw_pos(pos);
+                            }
+
+                            self.show_lose_screen();
+                            timing::msleep(500);
+
+                            return self.play_again();
+                        }
                     }
                 }
                 Some(Action::Flag) => {
@@ -209,17 +251,7 @@ impl Game {
                 self.show_win_screen();
                 timing::msleep(500);
 
-                loop {
-                    let state = keyboard::scan();
-
-                    if state.key_down(key::OK) {
-                        return ExitStatus::Replay;
-                    }
-
-                    if state.key_down(key::BACK) || state.key_down(key::HOME) {
-                        return ExitStatus::Exit;
-                    }
-                }
+                return self.play_again();
             }
 
             if let Some(action) = action {
@@ -251,7 +283,7 @@ impl Draw for Game {
 #[no_mangle]
 pub fn main() {
     loop {
-        display::black_screen();
+        display::blank_background();
         timing::msleep(500);
 
         let mut game = Game::new();

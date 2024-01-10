@@ -24,6 +24,7 @@ pub enum CellType {
     Blank,
     Numbered(u8),
     Bomb,
+    BombAlt,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -91,7 +92,7 @@ impl Cell {
                 }
             }
             CellType::Blank => self.cell_type = CellType::Numbered(1),
-            CellType::Bomb => {}
+            CellType::Bomb | CellType::BombAlt => {}
         }
     }
 }

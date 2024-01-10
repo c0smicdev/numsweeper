@@ -21,6 +21,9 @@ impl Color {
     pub const WHITE: Self = Self::from_rgb888(255, 255, 255);
     pub const BLACK: Self = Self::from_rgb888(0, 0, 0);
 
+    pub const LIGHT: Self = Self::from_rgb888(155, 188, 15);
+    pub const DARK: Self = Self::from_rgb888(15, 56, 15);
+
     #[must_use]
     pub const fn new(rgb565: u16) -> Self {
         Self { rgb565 }
@@ -295,7 +298,7 @@ pub mod display {
         );
     }
 
-    pub fn black_screen() {
+    pub fn blank_background() {
         push_rect_uniform(
             Rect {
                 x: 0,
@@ -303,7 +306,7 @@ pub mod display {
                 width: SCREEN_WIDTH,
                 height: SCREEN_HEIGHT,
             },
-            Color::BLACK,
+            Color::DARK,
         );
     }
 

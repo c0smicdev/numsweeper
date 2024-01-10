@@ -60,6 +60,10 @@ impl From<Cell> for Point {
             } => Point { x: 3, y: 0 },
             Cell {
                 status: Status::Opened,
+                cell_type: CellType::BombAlt,
+            } => Point { x: 13, y: 0 },
+            Cell {
+                status: Status::Opened,
                 cell_type: CellType::Numbered(n),
             } => match n {
                 1 => Point { x: 4, y: 0 },
