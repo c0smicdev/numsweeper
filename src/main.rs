@@ -102,6 +102,11 @@ fn get_action() -> Option<Action> {
     None
 }
 
+pub enum ExitStatus {
+    Replay,
+    Exit,
+}
+
 #[derive(Debug, Copy, Clone)]
 pub struct Game {
     started: bool,
@@ -165,42 +170,25 @@ impl Game {
         self.cursor.draw();
     }
 
-    pub fn show_win_screen(&self) -> bool {
-        display::push_rect_uniform(
-            Rect {
-                x: 0,
-                y: 0,
-                width: SCREEN_WIDTH,
-                height: SCREEN_HEIGHT,
-            },
-            Color::BLACK,
-        );
+    pub fn show_win_screen(&self) {
+        display::black_screen();
 
-        display::draw_string_centered("Congratulations!", 30, true, Color::WHITE, Color::BLACK);
-        display::draw_string_centered("You won!", 50, true, Color::WHITE, Color::BLACK);
+        display::draw_string_centered("Congratulations!\0", 30, true, Color::WHITE, Color::BLACK);
+        display::draw_string_centered("You won!\0", 50, true, Color::WHITE, Color::BLACK);
 
-        display::draw_string_centered("Press", 80, false, Color::WHITE, Color::BLACK);
-        display::draw_string_centered("OK to play again", 85, false, Color::WHITE, Color::BLACK);
-        display::draw_string_centered("BACK to exit", 100, false, Color::WHITE, Color::BLACK);
-
-        timing::msleep(1000);
-
-        loop {
-            return match get_action() {
-                Some(Action::Exit | Action::Flag) => false,
-                Some(Action::Open) => true,
-                _ => continue,
-            };
-        }
+        display::draw_string_centered("Press\0", 90, false, Color::WHITE, Color::BLACK);
+        // We print this first so that the overhanging "y" in "OK to play again" gets printed over this
+        display::draw_string_centered("BACK to exit\0", 120, false, Color::WHITE, Color::BLACK);
+        display::draw_string_centered("OK to play again\0", 105, false, Color::WHITE, Color::BLACK);
     }
 
-    pub fn play(&mut self) -> bool {
+    pub fn play(&mut self) -> ExitStatus {
         loop {
             let action = get_action();
             match action {
                 Some(Action::Move(direction)) => self.move_cursor(direction),
                 Some(Action::Exit) => {
-                    return false;
+                    return ExitStatus::Exit;
                 }
                 Some(Action::Open) => {
                     if !self.started {
@@ -218,7 +206,20 @@ impl Game {
             }
 
             if self.mines_flagged == MINES as u8 {
-                return self.show_win_screen();
+                self.show_win_screen();
+                timing::msleep(500);
+
+                loop {
+                    let state = keyboard::scan();
+
+                    if state.key_down(key::OK) {
+                        return ExitStatus::Replay;
+                    }
+
+                    if state.key_down(key::BACK) || state.key_down(key::HOME) {
+                        return ExitStatus::Exit;
+                    }
+                }
             }
 
             if let Some(action) = action {
@@ -249,24 +250,18 @@ impl Draw for Game {
 
 #[no_mangle]
 pub fn main() {
-    display::push_rect_uniform(
-        Rect {
-            x: 0,
-            y: 0,
-            width: display::SCREEN_WIDTH,
-            height: display::SCREEN_HEIGHT,
-        },
-        Color::BLACK,
-    );
-
-    let mut game = Game::new();
-    game.draw();
-
     loop {
+        display::black_screen();
         timing::msleep(500);
-        // TODO: Use more idiomatic way of indicating if the player wishes to replay
-        if !game.play() {
-            break;
+
+        let mut game = Game::new();
+        game.draw();
+
+        timing::msleep(500);
+
+        match game.play() {
+            ExitStatus::Replay => continue,
+            ExitStatus::Exit => break,
         }
     }
 }
