@@ -1,7 +1,7 @@
 [package]
-name = "epsilon-sample-app"
-version = "0.1.0"
-authors = ["NumWorks <contact@numworks.com>"]
+name = "numsweeper"
+version = "1.0.0"
+authors = ["c0smic <c0smicdev@tutanota.com>"]
 edition = "2018"
 
 [dependencies]
