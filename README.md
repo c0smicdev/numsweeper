@@ -1,5 +1,7 @@
 # Numwsweeper
 
+<img src="./doc/icon.png" alt="A pixel-art icon of bomb" width="220" align="right">
+
 Play Minesweeper on your NumWorks calculator!
 
 ## How to play
