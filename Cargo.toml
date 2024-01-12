@@ -1,8 +1,8 @@
 [package]
 name = "numsweeper"
-version = "1.0.0"
+version = "1.1.0"
 authors = ["c0smic <c0smicdev@tutanota.com>"]
-edition = "2018"
+edition = "2021"
 
 [dependencies]
 heapless = "0.8.0"
