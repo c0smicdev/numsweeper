@@ -2,6 +2,16 @@
 
 Play Minesweeper on your NumWorks calculator!
 
+## How to play
+
+For instructions on how to play minesweeper, see [here](https://minesweepergame.com/strategy/how-to-play-minesweeper.php).
+
+To open a mine, press <kbd>OK</kbd>.
+
+To flag a mine, press <kbd>⮌</kbd> (<kbd>BACK</kbd>).
+
+All mines must be flagged to win.
+
 ## Building
 
 Before building, make sure you have [ImageMagick](https://imagemagick.org/index.php) installed. It is necessary for converting the sprites to the correct format.
