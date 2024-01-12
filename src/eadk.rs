@@ -111,28 +111,44 @@ impl Point {
         let mut neighbours = Vec::new();
 
         if let Some(point) = self.checked_add((-1, -1)) {
-            neighbours.push(point).unwrap();
+            neighbours
+                .push(point)
+                .expect("vector should be able to contain all points");
         }
         if let Some(point) = self.checked_add((-1, 0)) {
-            neighbours.push(point).unwrap();
+            neighbours
+                .push(point)
+                .expect("vector should be able to contain all points");
         }
         if let Some(point) = self.checked_add((-1, 1)) {
-            neighbours.push(point).unwrap();
+            neighbours
+                .push(point)
+                .expect("vector should be able to contain all points");
         }
         if let Some(point) = self.checked_add((0, -1)) {
-            neighbours.push(point).unwrap();
+            neighbours
+                .push(point)
+                .expect("vector should be able to contain all points");
         }
         if let Some(point) = self.checked_add((0, 1)) {
-            neighbours.push(point).unwrap();
+            neighbours
+                .push(point)
+                .expect("vector should be able to contain all points");
         }
         if let Some(point) = self.checked_add((1, -1)) {
-            neighbours.push(point).unwrap();
+            neighbours
+                .push(point)
+                .expect("vector should be able to contain all points");
         }
         if let Some(point) = self.checked_add((1, 0)) {
-            neighbours.push(point).unwrap();
+            neighbours
+                .push(point)
+                .expect("vector should be able to contain all points");
         }
         if let Some(point) = self.checked_add((1, 1)) {
-            neighbours.push(point).unwrap();
+            neighbours
+                .push(point)
+                .expect("vector should be able to contain all points");
         }
 
         neighbours
@@ -429,6 +445,22 @@ extern "C" {
     fn eadk_usb_is_plugged() -> bool;
 }
 
+pub fn error(msg: &str) -> ! {
+    display::push_rect_uniform(
+        Rect {
+            x: 0,
+            y: 0,
+            width: display::SCREEN_WIDTH,
+            height: display::SCREEN_HEIGHT,
+        },
+        Color::RED,
+    );
+    display::draw_string(msg, Point::new(0, 0), true, Color::BLACK, Color::WHITE);
+
+    #[allow(clippy::empty_loop)]
+    loop {}
+}
+
 #[panic_handler]
 fn panic(info: &PanicInfo<'_>) -> ! {
     let mut panic_str: String<64> = String::new();
@@ -441,23 +473,6 @@ fn panic(info: &PanicInfo<'_>) -> ! {
         )
         .unwrap();
     }
-
-    display::push_rect_uniform(
-        Rect {
-            x: 0,
-            y: 0,
-            width: display::SCREEN_WIDTH,
-            height: display::SCREEN_HEIGHT,
-        },
-        Color::RED,
-    );
-    display::draw_string(
-        &panic_str,
-        Point::new(0, 0),
-        true,
-        Color::BLACK,
-        Color::WHITE,
-    );
 
     loop {}
 }

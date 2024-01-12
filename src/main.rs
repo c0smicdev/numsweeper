@@ -24,13 +24,6 @@ pub static EADK_APP_API_LEVEL: u32 = 0;
 #[link_section = ".rodata.eadk_app_icon"]
 pub static EADK_APP_ICON: [u8; 2446] = *include_bytes!("../target/icon.nwi");
 
-#[macro_export]
-macro_rules! point {
-    ($x:expr, $y:expr) => {{
-        Point { x: $x, y: $y }
-    }};
-}
-
 #[derive(Copy, Clone, PartialEq)]
 pub enum Direction {
     Up,
@@ -128,7 +121,10 @@ impl Game {
 
     pub fn move_cursor(&mut self, direction: Direction) {
         let point = Point::from(self.cursor);
-        let cell = self.minefield.cell_at(point).unwrap();
+        let cell = self
+            .minefield
+            .cell_at(point)
+            .expect("point should be part of minefield");
 
         cell.draw_pos(self.cursor.as_screen_position());
 
@@ -139,14 +135,20 @@ impl Game {
     pub fn open_cell(&mut self) {
         let point = Point::from(self.cursor);
 
-        let cell = self.minefield.cell_at_mut(point).unwrap();
+        let cell = self
+            .minefield
+            .cell_at_mut(point)
+            .expect("point should be part of minefield");
 
         if cell.is_blank() && !cell.is_open() {
             self.minefield.clear_connected_blank_cells(point);
             self.minefield.draw();
         }
 
-        let cell = self.minefield.cell_at_mut(point).unwrap();
+        let cell = self
+            .minefield
+            .cell_at_mut(point)
+            .expect("point should be part of minefield");
         cell.open();
         cell.draw_pos(self.cursor.as_screen_position());
         self.cursor.draw();
@@ -154,7 +156,10 @@ impl Game {
 
     pub fn flag_cell(&mut self) {
         let point = Point::from(self.cursor);
-        let cell = self.minefield.cell_at_mut(point).unwrap();
+        let cell = self
+            .minefield
+            .cell_at_mut(point)
+            .expect("point should be part of minefield");
 
         if !cell.is_flagged() && cell.is_bomb() {
             self.mines_flagged += 1;
@@ -218,7 +223,10 @@ impl Game {
                     } else {
                         self.open_cell();
 
-                        let cell = self.minefield.cell_at(Point::from(self.cursor)).unwrap();
+                        let cell = self
+                            .minefield
+                            .cell_at(Point::from(self.cursor))
+                            .expect("point should be part of minefield");
 
                         let bomb = Cell::new(Status::Opened, CellType::Bomb);
                         let bomb_alt = Cell::new(Status::Opened, CellType::BombAlt);
