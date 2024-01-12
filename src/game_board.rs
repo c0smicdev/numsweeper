@@ -3,7 +3,7 @@ use heapless::Vec;
 use crate::{
     draw::{START_X, START_Y, TILE_SIZE},
     eadk::{random::rand_range, Point},
-    point, Direction,
+    Direction,
 };
 
 pub const ROWS: u16 = 9;
@@ -118,9 +118,9 @@ impl Minefield {
         let mut mine_positions: Vec<Point, MINES> = Vec::new();
 
         while mine_positions.len() < MINES {
-            let bomb_pos = point!(
+            let bomb_pos = Point::new(
                 rand_range(0, (COLUMNS - 1) as u32) as u16,
-                rand_range(0, (ROWS - 1) as u32) as u16
+                rand_range(0, (ROWS - 1) as u32) as u16,
             );
 
             // TODO: Disable spawning bombs in the tiles adjacent to the starter.

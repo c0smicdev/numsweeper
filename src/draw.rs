@@ -3,7 +3,6 @@ use crate::eadk::{
     Point,
 };
 use crate::game_board::{self, Cell, CellType, Status, COLUMNS, ROWS};
-use crate::point;
 use crate::tileset::{draw_tile, Tileset};
 
 pub const TILE_SIZE: u8 = 24;
@@ -92,7 +91,7 @@ impl DrawPos for game_board::Minefield {
     fn draw_pos(&self, pos: Point) {
         for row in 0..ROWS {
             for column in 0..COLUMNS {
-                let cell = self.cell_at(point!(column, row));
+                let cell = self.cell_at(Point::new(column, row));
                 if cell.is_none() {
                     return;
                 }

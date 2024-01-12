@@ -24,13 +24,6 @@ pub static EADK_APP_API_LEVEL: u32 = 0;
 #[link_section = ".rodata.eadk_app_icon"]
 pub static EADK_APP_ICON: [u8; 2446] = *include_bytes!("../target/icon.nwi");
 
-#[macro_export]
-macro_rules! point {
-    ($x:expr, $y:expr) => {{
-        Point { x: $x, y: $y }
-    }};
-}
-
 #[derive(Copy, Clone, PartialEq)]
 pub enum Direction {
     Up,
