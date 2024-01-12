@@ -115,9 +115,9 @@ impl Minefield {
     }
 
     pub fn generate(starter: Point) -> Self {
-        let mut taken_points: Vec<Point, MINES> = Vec::new();
+        let mut mine_positions: Vec<Point, MINES> = Vec::new();
 
-        while taken_points.len() < MINES {
+        while mine_positions.len() < MINES {
             let bomb_pos = point!(
                 rand_range(0, (COLUMNS - 1) as u32) as u16,
                 rand_range(0, (ROWS - 1) as u32) as u16
@@ -132,22 +132,27 @@ impl Minefield {
                 continue;
             }
 
-            if !taken_points.contains(&bomb_pos) {
-                taken_points.push(bomb_pos).unwrap();
+            if !mine_positions.contains(&bomb_pos) {
+                mine_positions
+                    .push(bomb_pos)
+                    .expect("mine positions vector should be big enough to contain all mines");
             }
         }
 
         let mut minefield = Minefield::default();
 
         // Set bombs
-        for &point in &taken_points {
+        for &point in &mine_positions {
             minefield.set_cell_at(point, Cell::BOMB_UNOPENED);
         }
 
-        for &point in &taken_points {
+        for &point in &mine_positions {
             // Count all surrounding cells up.
             for neighbour in point.neighbours() {
-                minefield.cell_at_mut(neighbour).unwrap().count_up();
+                minefield
+                    .cell_at_mut(neighbour)
+                    .expect("point should be part of minefield")
+                    .count_up();
             }
         }
 
@@ -189,36 +194,51 @@ impl Minefield {
     }
 
     pub fn clear_connected_blank_cells(&mut self, start: Point) {
-        let mut visited: Vec<Point, TILES> = Vec::new();
-        let mut to_visit: Vec<Point, TILES> = Vec::new();
+        let mut visited_points: Vec<Point, TILES> = Vec::new();
+        let mut points_to_visit: Vec<Point, TILES> = Vec::new();
 
-        self.cell_at_mut(start).unwrap().open();
-        visited.push(start).unwrap();
+        self.cell_at_mut(start)
+            .expect("point should be part of minefield")
+            .open();
+
+        visited_points
+            .push(start)
+            .expect("visited points should be able to contain all points");
 
         for neighbour in start.neighbours() {
-            to_visit.push(neighbour).unwrap();
+            points_to_visit
+                .push(neighbour)
+                .expect("points to visit should be able to contain all points");
         }
 
-        while !to_visit.is_empty() {
-            // We can unwrap safely since we're sure `to_visit` isn't empty
-            let point = to_visit.pop().unwrap();
+        while !points_to_visit.is_empty() {
+            let point = points_to_visit
+                .pop()
+                .expect("points to visit shouldn't be empty");
 
-            if visited.contains(&point) {
+            if visited_points.contains(&point) {
                 continue;
             }
 
-            let cell = self.cell_at_mut(point).unwrap();
+            let cell = self
+                .cell_at_mut(point)
+                .expect("point should be part of minefield");
+
             cell.open();
 
             if cell.is_blank() {
                 for neighbour in point.neighbours() {
-                    if !to_visit.contains(&neighbour) {
-                        to_visit.push(neighbour).unwrap();
+                    if !points_to_visit.contains(&neighbour) {
+                        points_to_visit
+                            .push(neighbour)
+                            .expect("points to visit should be able to contain all points");
                     }
                 }
             }
 
-            visited.push(point).unwrap();
+            visited_points
+                .push(point)
+                .expect("visited points should be able to contain all points");
         }
     }
 }

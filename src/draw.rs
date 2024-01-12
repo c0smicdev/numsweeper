@@ -97,10 +97,11 @@ impl DrawPos for game_board::Minefield {
                     return;
                 }
 
-                cell.unwrap().draw_pos(Point {
-                    x: pos.x + TILE_SIZE as u16 * column,
-                    y: pos.y + TILE_SIZE as u16 * row,
-                })
+                cell.expect("point should be part of minefield")
+                    .draw_pos(Point {
+                        x: pos.x + TILE_SIZE as u16 * column,
+                        y: pos.y + TILE_SIZE as u16 * row,
+                    })
             }
         }
     }
