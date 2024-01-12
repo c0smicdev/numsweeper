@@ -55,7 +55,7 @@ fn get_image_parameters(image_bytes: &[u8]) -> (u16, u16, usize) {
                 header_reader += 1;
                 word.clear();
             } else {
-                word.push(byte).unwrap();
+                word.push(byte).expect("word should have been cleared");
             }
         }
     }
